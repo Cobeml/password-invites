@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Password Chat</title>
+    <meta name="description" content="You've been invited to join a private chat room on Password">
+    
+    <!-- Open Graph for better sharing -->
+    <meta property="og:title" content="Join Password Chat">
+    <meta property="og:description" content="You've been invited to join a private chat room">
+    <meta property="og:type" content="website">
+    
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 400px;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .room-name {
+            background: rgba(0, 122, 255, 0.2);
+            border: 1px solid #007AFF;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 18px;
+        }
+        
+        .button {
+            display: inline-block;
+            background: #007AFF;
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 18px;
+            margin: 10px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .button:hover {
+            background: #0056CC;
+            transform: translateY(-1px);
+        }
+        
+        .button.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .button.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .steps {
+            margin-top: 30px;
+            text-align: left;
+            color: #888;
+            font-size: 14px;
+        }
+        
+        .steps ol {
+            padding-left: 20px;
+        }
+        
+        .steps li {
+            margin: 8px 0;
+        }
+        
+        .loading {
+            margin: 20px 0;
+            color: #007AFF;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🔐</div>
+        <h1>Join Password Chat</h1>
+        <p class="subtitle">You've been invited to join a private chat room</p>
+        
+        <div class="room-name" id="roomName">
+            Loading room details...
+        </div>
+        
+        <div id="app-detected" style="display: none;">
+            <a href="#" class="button" id="openApp">Open Password App</a>
+            <div class="loading">Opening app...</div>
+        </div>
+        
+        <div id="no-app">
+            <a href="https://apps.apple.com/app/your-app-id" class="button" target="_blank">
+                📱 Download Password App
+            </a>
+            <p style="margin-top: 20px; color: #888; font-size: 14px;">
+                After installing, click the original invite link again to join the room.
+            </p>
+        </div>
+        
+        <div class="steps">
+            <h3>How it works:</h3>
+            <ol>
+                <li>Download the Password app from the App Store</li>
+                <li>Create your profile with phone verification</li>
+                <li>Click the invite link again to join the room</li>
+                <li>Start chatting securely with the group</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Parse URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomId = urlParams.get('room');
+        const token = urlParams.get('token');
+        const roomName = urlParams.get('name') || 'Private Room';
+        
+        // Update room name display
+        document.getElementById('roomName').textContent = roomName;
+        
+        // Create deep link
+        const deepLink = `passwordapp://invite?room=${roomId}&token=${token}`;
+        document.getElementById('openApp').href = deepLink;
+        
+        // Try to detect if app is installed (iOS Safari)
+        function attemptToOpenApp() {
+            const startTime = Date.now();
+            
+            // Create invisible iframe to attempt deep link
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = deepLink;
+            document.body.appendChild(iframe);
+            
+            // Clean up iframe
+            setTimeout(() => {
+                document.body.removeChild(iframe);
+            }, 1000);
+            
+            // If user is still on page after 2 seconds, assume app not installed
+            setTimeout(() => {
+                const timeElapsed = Date.now() - startTime;
+                if (timeElapsed < 2000) {
+                    // App likely opened (page became hidden quickly)
+                    document.getElementById('app-detected').style.display = 'block';
+                    document.getElementById('no-app').style.display = 'none';
+                }
+            }, 1500);
+        }
+        
+        // Auto-attempt to open app on page load
+        if (roomId && token) {
+            attemptToOpenApp();
+        }
+        
+        // Manual open app button
+        document.getElementById('openApp').addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = deepLink;
+        });
+    </script>
+</body>
+</html>
